@@ -29,6 +29,7 @@ function MainView({
   onCerrarSesion,
   onMostrarAcceso,
   onVerMisReservas,
+  onVerControlAcceso,
   errorInicial = "",
 }) {
   const [charlas, setCharlas] = useState(null);
@@ -163,6 +164,7 @@ function MainView({
         onAcceder={onMostrarAcceso}
         onCerrarSesion={onCerrarSesion}
         onVerMisReservas={onVerMisReservas}
+        onVerControlAcceso={onVerControlAcceso}
       />
 
       <main>

@@ -8,7 +8,7 @@ import {
 import "./header.css";
 import FotoCuenta from "../../assets/avatar.svg";
 import { irAlBuscador } from "../../utilidades/navegacion.js";
-import { tieneRolQueReserva } from "../../utilidades/reservas.js";
+import { rolDeAcceso, tieneRolQueReserva } from "../../utilidades/reservas.js";
 
 // Cada sección tiene su color de marca para el visor del menú.
 const SECCIONES = [
@@ -18,6 +18,7 @@ const SECCIONES = [
   { id: "donde-estamos", texto: "Dónde estamos", marca: "var(--negocios)" },
   // No es una sección de la portada sino otra pantalla (App.jsx)
   { id: "mis-reservas", texto: "Mis reservas", marca: "var(--salud)", pantalla: true },
+  { id: "control-acceso", texto: "Validar entrada", marca: "var(--tecnologia)", pantalla: true },
   // De momento no se muestran: vienen de la rama login y sus secciones aún no existen
   // { id: "qr", texto: "QR", marca: "var(--salud)" },
   // { id: "admin", texto: "Control admin", marca: "var(--tecnologia)" },
@@ -48,6 +49,7 @@ function Header({
   onAcceder,
   onCerrarSesion,
   onVerMisReservas,
+  onVerControlAcceso,
   seccionActual = null,
 }) {
   const compacta = useSyncExternalStore(
@@ -65,7 +67,13 @@ function Header({
     ? onVerMisReservas
     : onAcceder && (() => onAcceder("mis-reservas"));
   const conReservas = Boolean(verReservas) && (!usuario || tieneRolQueReserva(usuario));
-  const secciones = SECCIONES.filter(({ pantalla }) => !pantalla || conReservas);
+  const conControlAcceso = Boolean(onVerControlAcceso) && Boolean(usuario) && rolDeAcceso(usuario);
+  const secciones = SECCIONES.filter(({ id, pantalla }) => {
+    if (!pantalla) return true;
+    if (id === "mis-reservas") return conReservas;
+    if (id === "control-acceso") return conControlAcceso;
+    return false;
+  });
   const [apuntada, setApuntada] = useState(null);
 
   // Menú de la cuenta (solo con sesión iniciada)
@@ -302,7 +310,11 @@ function Header({
                       if (!pantalla) return;
                       // Otra pantalla, no una sección: sin "#" en la URL
                       evento.preventDefault();
-                      verReservas();
+                      if (id === "control-acceso") {
+                        onVerControlAcceso?.();
+                      } else {
+                        verReservas();
+                      }
                     }}
                   >
                     {texto}

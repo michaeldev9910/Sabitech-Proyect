@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import LoginView from "./vistas/vista-acceso/vista-acceso.jsx";
 import MainView from "./vistas/vista-principal/vista-principal.jsx";
 import MyBookingsView from "./vistas/vista-mis-reservas/vista-mis-reservas.jsx";
+import ControlAcceso from "./vistas/vista-acceso/vista-control-acceso.jsx";
 import { cerrarSesion, obtenerUsuario } from "./api/api-autenticacion.js";
 import { avisarAlCaducarSesion } from "./api/cliente.js";
 import { ApiError } from "./api/error-api.js";
-import { tieneRolQueReserva } from "./utilidades/reservas.js";
+import { rolDeAcceso, tieneRolQueReserva } from "./utilidades/reservas.js";
 
 const TOKEN_KEY = "sabitech-auth-token";
 
@@ -70,7 +71,11 @@ function App() {
         return;
       }
 
-      setPantalla(destino === "mis-reservas" ? "mis-reservas" : "inicio");
+      setPantalla(
+        destino === "mis-reservas" || destino === "control-acceso"
+          ? destino
+          : "inicio",
+      );
       // Si estaba abierto el formulario, «atrás» lo cierra y vuelve a la página
       setEstado((actual) => (actual === "anonimo" ? "invitado" : actual));
     };
@@ -168,6 +173,12 @@ function App() {
     setPantalla("mis-reservas");
   }
 
+  function verControlAcceso() {
+    abrirPantalla("control-acceso");
+    window.scrollTo({ top: 0, behavior: "instant" });
+    setPantalla("control-acceso");
+  }
+
   const volverAInicio = useCallback(() => setPantalla("inicio"), []);
 
   async function salir() {
@@ -185,6 +196,17 @@ function App() {
   }
 
   if (estado === "autenticado") {
+    if (pantalla === "control-acceso" && rolDeAcceso(usuario)) {
+      return (
+        <ControlAcceso
+          usuario={usuario}
+          token={token}
+          onCerrarSesion={salir}
+          onVolverAInicio={volverAInicio}
+        />
+      );
+    }
+
     if (pantalla === "mis-reservas" && tieneRolQueReserva(usuario)) {
       return (
         <MyBookingsView
@@ -192,6 +214,7 @@ function App() {
           token={token}
           onCerrarSesion={salir}
           onVolverAInicio={volverAInicio}
+          onVerControlAcceso={verControlAcceso}
         />
       );
     }
@@ -203,6 +226,7 @@ function App() {
         onCerrarSesion={salir}
         onMostrarAcceso={mostrarAcceso}
         onVerMisReservas={verMisReservas}
+        onVerControlAcceso={verControlAcceso}
       />
     );
   }
