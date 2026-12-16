@@ -4,7 +4,7 @@
 // botones que van a fallar.
 // =================================
 
-import { HORAS_LIMITE_CANCELAR, ROLES_QUE_RESERVAN } from "./reglas.js";
+import { HORAS_LIMITE_CANCELAR, ROLES_QUE_RESERVAN, ROLES_VALIDAN } from "./reglas.js";
 import { estadoPlazas, momentoDe } from "./charlas.js";
 
 const UNA_HORA = 60 * 60 * 1000;
@@ -12,6 +12,8 @@ const UNA_HORA = 60 * 60 * 1000;
 /** El rol `acceso` no reserva: solo valida la entrada. */
 export const tieneRolQueReserva = (usuario) =>
   ROLES_QUE_RESERVAN.includes(usuario?.rol?.codigo);
+/**Los roles que validan la entrada a la charla */
+export const rolDeAcceso = usuario => ROLES_VALIDAN.includes(usuario?.rol?.codigo);
 
 /** Reserva confirmada de la persona en esa charla, o null. */
 export const reservaConfirmadaDe = (charla, misReservas) =>

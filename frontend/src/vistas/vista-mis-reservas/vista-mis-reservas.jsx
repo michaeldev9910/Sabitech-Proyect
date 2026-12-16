@@ -37,7 +37,7 @@ function ListaReservas({ id, titulo, reservas, onCancelar }) {
  * "Mis reservas": las plazas de la persona con sesión, separadas en
  * próximas y pasadas o canceladas. Desde aquí se cancela una reserva.
  */
-function MyBookingsView({ usuario, token, onCerrarSesion, onVolverAInicio }) {
+function MyBookingsView({ usuario, token, onCerrarSesion, onVolverAInicio, onVerControlAcceso }) {
   const [reservas, setReservas] = useState(null);
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
@@ -75,6 +75,8 @@ function MyBookingsView({ usuario, token, onCerrarSesion, onVolverAInicio }) {
   useEffect(() => {
     if (aviso) avisoRef.current?.focus();
   }, [aviso]);
+
+
 
   async function cancelar(reserva) {
     try {
@@ -117,6 +119,7 @@ function MyBookingsView({ usuario, token, onCerrarSesion, onVolverAInicio }) {
         usuario={usuario}
         onCerrarSesion={onCerrarSesion}
         onVerMisReservas={() => window.scrollTo({ top: 0 })}
+        onVerControlAcceso={onVerControlAcceso}
         seccionActual="mis-reservas"
       />
 
